@@ -294,7 +294,7 @@ function stopRotator() { clearInterval(rotTimer); rotTimer = null; }
 
 // ---- turno del Wi-Fi: cada tanto ocupa el lugar de los temas (o de la cola y el ranking) ----
 const WIFI_SECS = 15;                        // cuanto se queda
-const WIFI_EVERY = { lobby: 20, open: 45 };  // cuanto pasa entre una vez y la otra
+const WIFI_EVERY = { lobby: 20, open: 120 };  // cuanto pasa entre una vez y la otra
 let wifiOn = false, wifiTimer = null;
 function layout() {
   $('#wifi').classList.toggle('hidden', !wifiOn);
