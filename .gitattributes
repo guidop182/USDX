@@ -1,1 +1,5 @@
 *.pas diff=pascal
+
+# archivos de Windows del modo karaoke
+/game/*.bat text eol=crlf
+/game/*.ps1 text eol=crlf

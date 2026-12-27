@@ -34,7 +34,7 @@ Optional libraries:
 #### Windows using MSYS2
 - Install [MSYS2](https://www.msys2.org)
 - Install [FPC](https://www.freepascal.org). Use the Win32 cross-to-Win64 installer so you get the Win64 RTL units.
-- `pacman -S autoconf-wrapper automake-wrapper git make mingw-w64-x86_64-gcc mingw-w64-x86_64-tools`
+- `pacman -S autoconf-wrapper automake-wrapper git make mingw-w64-x86_64-gcc`
 - Add some information to `.bash_profile`:
   * Path to the cross compiler: `PATH="${PATH}:/c/FPC/3.2.2/bin/i386-win32"`
   * FPC config and base: `FPCCFG="/c/FPC/3.2.2/bin/i386-win32/fpc.cfg"` and `FPCDIR="/c/FPC/3.2.2"`

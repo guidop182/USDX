@@ -24,10 +24,11 @@ El parche está en la rama `karaoke` de este repositorio, sobre la **release est
 ## 2. Instalar el servidor
 
 1. Instalá Python 3 desde https://www.python.org/downloads/ (tildá **"Add python.exe to PATH"**).
-2. Bajá este repositorio (**Code → Download ZIP**, en la rama `karaoke`) y copiá la carpeta `karaoke-server` **adentro** de la carpeta del USDX parcheado, así:
+2. La versión portable ya trae la carpeta `karaoke-server` adentro. Si la tuya no la trae, bajá este repositorio (**Code → Download ZIP**, en la rama `karaoke`) y copiala junto a `ultrastardx.exe`. Tiene que quedar así:
    ```
    C:\Karaoke\USDX\ultrastardx.exe
    C:\Karaoke\USDX\songs\...
+   C:\Karaoke\USDX\Iniciar USDX.bat
    C:\Karaoke\USDX\karaoke-server\Iniciar karaoke.bat
    ```
 3. Abrí una vez **`Iniciar karaoke.bat`** y cerralo: así se crea `config.json` con los valores por defecto. Ese archivo es tuyo, no se sube al repositorio.
@@ -41,11 +42,11 @@ El parche está en la rama `karaoke` de este repositorio, sobre la **release est
 
 ## 3. La noche del karaoke
 
-1. Doble clic en **`Iniciar karaoke.bat`**. La primera vez Windows pregunta por el firewall: permitilo en **redes privadas**. La ventana muestra tres direcciones:
+1. Doble clic en **`Iniciar USDX.bat`**, que está junto a `ultrastardx.exe`: prende el servidor (en una ventana minimizada) y abre el juego. Si preferís abrirlos por separado, usá `Iniciar karaoke.bat` y después `ultrastardx.exe`. La primera vez Windows pregunta por el firewall: permitilo en **redes privadas**. La ventana del servidor muestra tres direcciones:
    - **Anotarse**: la que va en el QR, para los invitados.
    - **Pantalla TV**: `…/tv`, abrila en un navegador en la tele o en una segunda pantalla.
    - **Anfitrión**: `…/host`, abrila en tu celu con el PIN.
-2. Abrí USDX y configurá los micrófonos una vez (Opciones → Grabación). Después dejalo en el menú principal o en la lista de temas: da igual.
+2. En USDX, configurá los micrófonos una vez (Opciones → Grabación). Dejalo en la lista de temas **antes** de abrir la cola.
 3. Listo. Cada vez que alguien se anota, USDX salta solo a la lista, toma el tema, lo arranca, puntúa y pasa al siguiente.
 
 Los celulares tienen que estar en el **mismo Wi-Fi** que la PC.
@@ -99,7 +100,8 @@ El "te toca en ~N min" y el contador de la TV salen de la duración de cada tema
 
 ### Si algo no anda
 
-- **Al abrir, la pantalla parpadea o tarda mucho**: la primera vez USDX recorre todas las canciones y arma la caché de tapas; con muchos temas tarda varios minutos y parece colgado. Las siguientes veces abre rápido. Si parpadea, en `config.ini` (junto a `ultrastardx.exe`) poné `FullScreen=Borderless` (o `Off`) en la sección `[Graphics]`.
+- **La pantalla titila o queda trabada al abrir**: pasa en algunas PC cuando la ventana cubre justo toda la pantalla. Abrí el juego con **`Iniciar USDX.bat`**, que lo deja 2 píxeles más bajo que la pantalla principal, y no uses F11 ni Alt+Enter. Si tu versión no trae ese archivo, copiá `Iniciar USDX.bat` e `iniciar-usdx.ps1` de la carpeta `game` de este repositorio junto a `ultrastardx.exe`.
+- **Al abrir tarda mucho**: la primera vez USDX recorre todas las canciones y arma la caché de tapas; con muchos temas tarda varios minutos y parece colgado. Las siguientes veces abre rápido.
 
 - **El QR muestra una IP rara**: poné la correcta en `public_url` del `config.json`, por ejemplo `"http://192.168.0.20:8000/"`. La IP de la PC la ves con `ipconfig`.
 - **USDX no toma los temas**: tiene que estar en la pantalla de selección de temas, en modo normal (no en Party). En `Error.log` de USDX tiene que aparecer `Karaoke: modo cola ACTIVADO`.

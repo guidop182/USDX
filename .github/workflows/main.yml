@@ -32,7 +32,6 @@ jobs:
             make
             pkgconf
             mingw-w64-x86_64-gcc
-            mingw-w64-x86_64-tools
       - name: Install Dependencies
         run: |
           curl.exe -L --retry 5 --retry-all-errors --max-time 900 -o fpc-installer.exe "https://downloads.freepascal.org/fpc/dist/3.2.2/i386-win32/fpc-3.2.2.win32.and.win64.exe"
@@ -79,6 +78,9 @@ jobs:
           name: UltraStarDeluxe-windows-installer-${{ env.versionName }}
           path: UltraStarDeluxe-windows-installer-${{ env.versionName }}.exe
           if-no-files-found: warn
+      # va despues del instalador: el servidor sale solo en la version portable
+      - name: Add karaoke server to portable version
+        run: Copy-Item -Recurse karaoke-server game\karaoke-server
       - name: Upload Portable Artifact
         uses: actions/upload-artifact@v6
         with:
