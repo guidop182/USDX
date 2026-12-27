@@ -24,10 +24,11 @@ El parche está en la rama `karaoke` de este repositorio, sobre la **release est
 ## 2. Instalar el servidor
 
 1. Instalá Python 3 desde https://www.python.org/downloads/ (tildá **"Add python.exe to PATH"**).
-2. Bajá este repositorio (**Code → Download ZIP**, en la rama `karaoke`) y copiá la carpeta `karaoke-server` **adentro** de la carpeta del USDX parcheado, así:
+2. La versión portable ya trae la carpeta `karaoke-server` adentro. Si la tuya no la trae, bajá este repositorio (**Code → Download ZIP**, en la rama `karaoke`) y copiala junto a `ultrastardx.exe`. Tiene que quedar así:
    ```
    C:\Karaoke\USDX\ultrastardx.exe
    C:\Karaoke\USDX\songs\...
+   C:\Karaoke\USDX\Iniciar USDX.bat
    C:\Karaoke\USDX\karaoke-server\Iniciar karaoke.bat
    ```
 3. Abrí una vez **`Iniciar karaoke.bat`** y cerralo: así se crea `config.json` con los valores por defecto. Ese archivo es tuyo, no se sube al repositorio.
