@@ -37,7 +37,7 @@ El parche está en la rama `karaoke` de este repositorio, sobre la **release est
    ```
    (con barras dobles). En USDX también tenés que configurar esa carpeta (o abrirlo con `ultrastardx.exe -songpath "D:\Musica\UltraStar"`).
 5. Cambiá `host_pin` por un PIN tuyo.
-6. Si querés que la TV muestre un QR para conectarse al Wi-Fi, completá `wifi_ssid` (nombre de la red) y `wifi_password`. Para una red abierta poné `"wifi_security": "nopass"`.
+6. Si querés que la TV muestre un QR para conectarse al Wi-Fi, completá `wifi_ssid` (nombre de la red) y `wifi_password`. Para una red abierta poné `"wifi_security": "nopass"`. El QR del Wi-Fi aparece cada tanto a la derecha, en lugar de los temas o de la cola, para que no se confunda con el de anotarse.
 
 ## 3. La noche del karaoke
 
