@@ -39,6 +39,8 @@ public static class Usdx {
   [DllImport("user32.dll")] static extern int GetWindowLong(IntPtr h, int i);
   [DllImport("user32.dll")] static extern bool SetWindowPos(IntPtr h, IntPtr a, int x, int y, int w, int g, uint f);
   [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
+  [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr h);
+  [DllImport("user32.dll")] static extern bool IsIconic(IntPtr h);
   [DllImport("user32.dll")] static extern IntPtr MonitorFromWindow(IntPtr h, uint f);
   public static int[] ScreenSize() { SetThreadDpiAwarenessContext((IntPtr)(-4)); return new int[] { GetSystemMetrics(0), GetSystemMetrics(1) }; }
   static IntPtr Find(int pid) {
@@ -48,11 +50,20 @@ public static class Usdx {
       return true; }, IntPtr.Zero);
     return w;
   }
+  static bool started, focused; static IntPtr first;
   // Encima de todo, salvo que se este usando otra ventana en esa misma pantalla.
+  // Al abrir, Windows puede dejar activa la ventana desde donde se hizo doble clic: esa no cuenta
+  // hasta que el juego haya estado activo una vez; si no, la barra de tareas lo tapa.
+  public static bool WantTop(IntPtr f, IntPtr w, IntPtr first, bool focused, bool otherScreen) {
+    return f == IntPtr.Zero || f == w || otherScreen || (!focused && f == first);
+  }
   public static void Tick(int pid) {
     IntPtr w = Find(pid); if (w == IntPtr.Zero) return;
     IntPtr f = GetForegroundWindow();
-    bool want = f == IntPtr.Zero || f == w || MonitorFromWindow(f, 2) != MonitorFromWindow(w, 2);
+    if (f != w && IsIconic(f)) f = IntPtr.Zero; // minimizada (la del servidor queda activa al abrirse): no tapa nada
+    if (!started) { started = true; first = f; if (f != w) SetForegroundWindow(w); }
+    if (f == w) focused = true;
+    bool want = WantTop(f, w, first, focused, MonitorFromWindow(f, 2) != MonitorFromWindow(w, 2));
     bool has = (GetWindowLong(w, -20) & 8) != 0;
     if (want != has) SetWindowPos(w, (IntPtr)(want ? -1 : -2), 0, 0, 0, 0, 0x4013); // sin mover, cambiar tamano ni activar
   }
