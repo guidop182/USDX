@@ -17,12 +17,14 @@
   .me b { color: var(--text); }
   .me a { color: var(--accent); text-decoration: none; margin-left: 6px; }
   .tabs { display: flex; gap: 6px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 4px; margin: 20px 0 10px; }
-  .tabs button { flex: 1; background: transparent; padding: 10px; color: var(--muted); }
+  .tabs button { flex: 1; background: transparent; padding: 10px 6px; color: var(--muted); white-space: nowrap; }
   .tabs button.on { background: var(--panel2); color: var(--text); }
   .fav { background: transparent; border: 0; font-size: 22px; padding: 6px 4px; line-height: 1; flex: none; color: #5b4a6a; }
   .fav.on { color: var(--accent); }
   .closed { background: linear-gradient(135deg, #3a2a10, #1a1527 70%); border-color: #5b4a1a; }
   .closed .label { color: var(--accent2); }
+  .arthead { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+  .arthead button { flex: none; padding: 10px 14px; }
   .eta { color: var(--accent2); font-weight: 700; }
 </style>
 </head>
@@ -45,7 +47,12 @@
 
   <div class="tabs">
     <button id="tabAll" class="on">Temas</button>
+    <button id="tabArt">Artistas</button>
     <button id="tabFav">❤ Favoritos <span id="favCount"></span></button>
+  </div>
+  <div class="arthead" id="artHead" style="display:none">
+    <button class="ghost" id="artBack">← Artistas</button>
+    <div class="grow"><div class="t ell" id="artName"></div><div class="muted small" id="artCount"></div></div>
   </div>
   <input id="q" placeholder="Buscar artista o canción…" type="search" autocomplete="off">
   <div id="songs" class="list" style="margin-top:10px"></div>
@@ -107,12 +114,20 @@ $('#changeName').onclick = e => { e.preventDefault(); showGate(); };
 if (name) $('#meName').textContent = name; else showGate();
 
 // ---------- canciones ----------
-let SONGS = [];
+let SONGS = [], ARTISTS = [];
+let artist = null;   // artista abierto en la pestaña Artistas (null = lista de artistas)
 const fold = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 async function loadSongs() {
   const r = await fetch('/api/songs');
   SONGS = await r.json();
-  SONGS.forEach(s => s._k = fold(s.artist + ' ' + s.title));
+  const byArtist = new Map();
+  SONGS.forEach(s => {
+    s._k = fold(s.artist + ' ' + s.title);
+    s._a = fold(s.artist).trim();
+    if (!byArtist.has(s._a)) byArtist.set(s._a, { key: s._a, name: s.artist, songs: [] });
+    byArtist.get(s._a).songs.push(s);
+  });
+  ARTISTS = [...byArtist.values()].sort((a, b) => a.key.localeCompare(b.key, 'es', { numeric: true }));
   renderSongs();
 }
 // Lista completa con carga progresiva: se dibujan de a tandas a medida que se hace scroll
@@ -134,29 +149,79 @@ function songRow(s) {
       <button class="fav ${favs.has(s.id) ? 'on' : ''}" data-fav="${esc(s.id)}" title="Favorito">${favs.has(s.id) ? '♥' : '♡'}</button>
     </div>`;
 }
+const countSongs = n => n === 1 ? '1 tema' : `${n} temas`;
+function artistRow(a) {
+  const c = a.songs.find(s => s.hasCover) || a.songs[0];
+  return `
+    <div class="item song" data-artist="${esc(a.key)}">
+      ${cover(c)}
+      <div class="grow">
+        <div class="t ell">${esc(a.name)}</div>
+        <div class="muted small">${countSongs(a.songs.length)}</div>
+      </div>
+      <span class="muted">›</span>
+    </div>`;
+}
 function renderSongs(more = false) {
   const words = fold($('#q').value).split(/\s+/).filter(Boolean);
-  let list = tab === 'fav' ? SONGS.filter(s => favs.has(s.id)) : SONGS;
-  if (words.length) list = list.filter(s => words.every(w => s._k.includes(w)));
+  const inArtists = tab === 'art' && !artist;
+  let list = tab === 'fav' ? SONGS.filter(s => favs.has(s.id)) : inArtists ? ARTISTS : tab === 'art' ? artist.songs : SONGS;
+  if (words.length) list = list.filter(s => words.every(w => (inArtists ? s.key : s._k).includes(w)));
   if (!more) shownCount = CHUNK;
   lastList = list;
   const shown = list.slice(0, shownCount);
-  $('#songs').innerHTML = shown.map(songRow).join('') +
+  $('#songs').innerHTML = shown.map(inArtists ? artistRow : songRow).join('') +
     (!list.length ? `<div class="empty">${tab === 'fav' ? 'Todavía no guardaste favoritos. Tocá el ♡ en los temas que te gusten.' : 'No encontré nada con eso'}</div>` : '');
-  sentinel.textContent = list.length > shown.length ? `Cargando más… (${shown.length} de ${list.length})` : (list.length > CHUNK ? `${list.length} temas` : '');
+  sentinel.textContent = list.length > shown.length ? `Cargando más… (${shown.length} de ${list.length})` : (list.length > CHUNK ? `${list.length} ${inArtists ? 'artistas' : 'temas'}` : '');
   $('#songs').appendChild(sentinel);
 }
-$('#q').addEventListener('input', renderSongs);
-$('#tabAll').onclick = () => { tab = 'all'; $('#tabAll').classList.add('on'); $('#tabFav').classList.remove('on'); renderSongs(); };
-$('#tabFav').onclick = () => { tab = 'fav'; $('#tabFav').classList.add('on'); $('#tabAll').classList.remove('on'); renderSongs(); };
+$('#q').addEventListener('input', () => renderSongs());
+function paintTab() {
+  for (const [id, t] of [['#tabAll', 'all'], ['#tabArt', 'art'], ['#tabFav', 'fav']]) $(id).classList.toggle('on', tab === t);
+  const a = tab === 'art' ? artist : null;
+  $('#artHead').style.display = a ? '' : 'none';
+  if (a) { $('#artName').textContent = a.name; $('#artCount').textContent = countSongs(a.songs.length); }
+  $('#q').placeholder = a ? 'Buscar en sus temas…' : tab === 'art' ? 'Buscar artista…' : 'Buscar artista o canción…';
+  renderSongs();
+}
+function setTab(t) {
+  if (t === 'art' || tab === 'art') $('#q').value = '';
+  tab = t; artist = null; paintTab();
+}
+$('#tabAll').onclick = () => setTab('all');
+$('#tabArt').onclick = () => setTab('art');
+$('#tabFav').onclick = () => setTab('fav');
+// Al volver de un artista se recupera el lugar y la busqueda que habia en la lista
+let artReturn = null;
+history.scrollRestoration = 'manual';   // el lugar lo recuperamos nosotros
+function openArtist(key) {
+  const a = ARTISTS.find(x => x.key === key); if (!a) return;
+  artReturn = { tab, q: $('#q').value, count: shownCount, y: window.scrollY };
+  tab = 'art'; artist = a; $('#q').value = '';
+  paintTab();
+  $('.tabs').scrollIntoView();
+  history.pushState({ artist: key }, '');   // asi el "atras" del celu vuelve a la lista
+}
+function closeArtist() {
+  if (!artist) return;
+  const b = artReturn || { tab: 'art', q: '', count: CHUNK, y: 0 };
+  tab = b.tab; artist = null; $('#q').value = b.q;
+  paintTab();
+  shownCount = b.count; renderSongs(true);
+  window.scrollTo(0, b.y);
+}
+$('#artBack').onclick = () => history.back();
+window.addEventListener('popstate', () => { closeSheet(); closeArtist(); });
 function toggleFav(id) {
   if (favs.has(id)) favs.delete(id); else favs.add(id);
-  saveFavs(); renderSongs();
+  saveFavs(); renderSongs(true);
   return favs.has(id);
 }
 $('#songs').addEventListener('click', e => {
   const f = e.target.closest('[data-fav]');
   if (f) { const on = toggleFav(f.dataset.fav); toast(on ? 'Guardado en favoritos ♥' : 'Quitado de favoritos'); return; }
+  const ar = e.target.closest('[data-artist]');
+  if (ar) { openArtist(ar.dataset.artist); return; }
   const el = e.target.closest('.song'); if (!el) return;
   openSheet(SONGS.find(s => s.id === el.dataset.id));
 });
@@ -177,21 +242,27 @@ function renderSheetBody() {
   const s = picked; if (!s) return;
   const fav = favs.has(s.id);
   const favBtn = `<button class="ghost" id="shFav" style="width:100%">${fav ? '♥ Quitar de favoritos' : '♡ Guardar en favoritos'}</button>`;
+  const ar = ARTISTS.find(a => a.key === s._a);
+  const artBtn = ar && ar.songs.length > 1 && artist !== ar
+    ? `<button class="ghost ell" id="shArt" style="width:100%">Ver los ${ar.songs.length} temas de ${esc(ar.name)}</button>` : '';
   if (OPEN) {
     $('#shBody').innerHTML = `
       ${s.duet ? '<div class="small muted">Tema a dos voces: en pantalla salen las dos letras, cantás la que quieras.</div>' : ''}
       <button class="primary" id="shGo" style="width:100%;padding:16px">Anotarme</button>
       ${favBtn}
+      ${artBtn}
       <button class="ghost" id="shCancel" style="width:100%">Volver</button>`;
     $('#shGo').onclick = signup;
   } else {
     $('#shBody').innerHTML = `
       <div class="small muted">El karaoke todavía no empezó. Guardalo y, cuando arranque, te anotás desde la pestaña Favoritos.</div>
       ${favBtn}
+      ${artBtn}
       <button class="ghost" id="shCancel" style="width:100%">Volver</button>`;
   }
   $('#shFav').onclick = () => { toggleFav(s.id); renderSheetBody(); };
   $('#shCancel').onclick = closeSheet;
+  if (artBtn) $('#shArt').onclick = () => { closeSheet(); openArtist(ar.key); };
 }
 function closeSheet() { $('#sheet').classList.remove('open'); $('#sheetBg').classList.remove('open'); }
 $('#sheetBg').onclick = closeSheet;
